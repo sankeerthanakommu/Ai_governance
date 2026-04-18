@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - AI Governance System{% endblock %}
+
+{% block content %}
+<h1>Reports & Governance</h1>
+
+<div class="reports-container">
+    <div class="reports-menu">
+        <h2>Available Reports</h2>
+        <button class="report-btn" onclick="generateReport('audit')">📊 Generate Audit Report</button>
+        <button class="report-btn" onclick="generateReport('compliance')">✅ Generate Compliance Report</button>
+        <button class="report-btn" onclick="generateReport('summary')">📈 Generate Summary Report</button>
+        <button class="report-btn" onclick="generateReport('predictions')">📋 Generate Prediction Report</button>
+    </div>
+    
+    <div id="reportContainer" style="display: none; margin-top: 2rem;">
+        <div class="report-header">
+            <h2 id="reportTitle"></h2>
+            <p class="report-date" id="reportDate"></p>
+        </div>
+        
+        <div id="reportContent"></div>
+        
+        <div class="report-actions">
+            <button class="btn-export" onclick="exportReport()">📥 Export PDF</button>
+            <button class="btn-print" onclick="window.print()">🖨️ Print</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .reports-container {
+        margin-top: 1.5rem;
+    }
+    
+    .reports-menu {
+        background: #f9f9f9;
+        padding: 2rem;
+        border-radius: 8px;
+        max-width: 400px;
+    }
+    
+    .reports-menu h2 {
+        margin-bottom: 1.5rem;
+    }
+    
+    .report-btn {
+        display: block;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.75rem;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+        text-align: left;
+        transition: background-color 0.3s;
+    }
+    
+    .report-btn:hover {
+        background: #764ba2;
+    }
+    
+    .report-header {
+        background: white;
+        padding: 1.5rem;
+        border-bottom: 2px solid #667eea;
+        margin-bottom: 1.5rem;
+    }
+    
+    .report-header h2 {
+        margin-bottom: 0.5rem;
+    }
+    
+    .report-date {
+        color: #999;
+        font-size: 0.9rem;
+    }
+    
+    .report-section {
+        background: white;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .report-section h3 {
+        margin-bottom: 1rem;
+        color: #333;
+    }
+    
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+    
+    .report-table th {
+        background: #f5f5f5;
+        padding: 0.75rem;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid #ddd;
+    }
+    
+    .report-table td {
+        padding: 0.75rem;
+        border-bottom: 1px solid #ddd;
+    }
+    
+    .status-pass {
+        color: #388e3c;
+        font-weight: 600;
+    }
+    
+    .status-warning {
+        color: #f57c00;
+        font-weight: 600;
+    }
+    
+    .status-fail {
+        color: #d32f2f;
+        font-weight: 600;
+    }
+    
+    .report-actions {
+        margin-top: 2rem;
+        display: flex;
+        gap: 1rem;
+    }
+    
+    .btn-export, .btn-print {
+        padding: 0.75rem 1.5rem;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+    
+    .btn-export:hover, .btn-print:hover {
+        background: #764ba2;
+    }
+</style>
+
+<script>
+    window.onload = function() {
+        generateReport('audit');
+    };
+
+    async function generateReport(reportType) {
+        try {
+            let url = '/api/reports/audit';
+            let title = 'Audit Report';
+            
+            if (reportType === 'compliance') {
+                url = '/api/reports/compliance';
+                title = 'Compliance Report';
+            } else if (reportType === 'summary') {
+                url = '/api/reports/summary';
+                title = 'Summary Report';
+            } else if (reportType === 'predictions') {
+                url = '/api/reports/predictions';
+                title = 'Prediction Report';
+            }
+            
+            const response = await fetch(url);
+            const data = await response.json();
+            
+            // Display report
+            document.getElementById('reportTitle').textContent = title;
+            document.getElementById('reportDate').textContent = 'Generated: ' + new Date().toLocaleString();
+            
+            let content = '';
+            
+            if (reportType === 'compliance') {
+                content = generateComplianceContent(data);
+            } else if (reportType === 'summary') {
+                content = generateSummaryContent(data);
+            } else if (reportType === 'predictions') {
+                content = generatePredictionsContent(data);
+            } else {
+                content = generateAuditContent(data);
+            }
+            
+            document.getElementById('reportContent').innerHTML = content;
+            document.getElementById('reportContainer').style.display = 'block';
+            
+        } catch (error) {
+            alert('Error generating report: ' + error.message);
+        }
+    }
+    
+    function generateAuditContent(data) {
+        let html = '<div class="report-section">';
+        html += '<h3>Executive Summary</h3>';
+        html += `<p>Total Predictions: ${data.summary.total_predictions}</p>`;
+        html += `<p>Status: ${data.summary.compliance_status}</p>`;
+        html += '</div>';
+        return html;
+    }
+    
+    function generateComplianceContent(data) {
+        let html = '<div class="report-section">';
+        html += '<h3>Compliance Status: ' + data.overall_status + '</h3>';
+        html += '<table class="report-table"><thead><tr><th>Check</th><th>Status</th><th>Details</th></tr></thead><tbody>';
+        
+        for (const [check, details] of Object.entries(data.checks)) {
+            const statusClass = 'status-' + details.status.toLowerCase();
+            html += `<tr><td>${check}</td><td><span class="${statusClass}">${details.status}</span></td><td>${details.message}</td></tr>`;
+        }
+        
+        html += '</tbody></table></div>';
+        return html;
+    }
+    
+    function generateSummaryContent(data) {
+        let html = '<div class="report-section">';
+        html += '<h3>System Summary</h3>';
+        html += `<p>Total Predictions: ${data.total_predictions}</p>`;
+        html += `<p>Average Accuracy: ${data.average_accuracy}%</p>`;
+        html += `<p>Active Alerts: ${data.active_alerts}</p>`;
+        html += `<p>System Status: ${data.system_status}</p>`;
+        html += '</div>';
+        return html;
+    }
+    
+    function generatePredictionsContent(data) {
+        let html = '<div class="report-section">';
+        html += `<h3>Total Predictions: ${data.total_predictions}</h3>`;
+        if (data.predictions) {
+            html += '<table class="report-table"><thead><tr><th>ID</th><th>Prediction</th><th>Confidence</th><th>Actual</th></tr></thead><tbody>';
+            data.predictions.forEach(p => {
+                html += `<tr><td>${p.id}</td><td>${p.prediction.toFixed(4)}</td><td>${(p.confidence*100).toFixed(2)}%</td><td>${p.actual || '—'}</td></tr>`;
+            });
+            html += '</tbody></table>';
+        }
+        html += '</div>';
+        return html;
+    }
+    
+    function exportReport() {
+        const reportContent = document.getElementById('reportContent').innerText;
+        const reportTitle = document.getElementById('reportTitle').innerText;
+        const reportDate = document.getElementById('reportDate').innerText;
+        
+        const fullReport = reportTitle + '\n' + reportDate + '\n\n' + reportContent;
+        
+        const blob = new Blob([fullReport], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = reportTitle.replace(/\s+/g, '_') + '.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+</script>
+{% endblock %}

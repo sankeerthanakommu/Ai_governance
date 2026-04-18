@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Error - AI Governance System{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <h1>❌ An Error Occurred</h1>
+    <div class="error-message">
+        {{ error }}
+    </div>
+    <a href="/dashboard" class="btn-back">← Return to Dashboard</a>
+</div>
+
+<style>
+    .error-page {
+        text-align: center;
+        padding: 3rem;
+    }
+    
+    .error-page h1 {
+        color: #d32f2f;
+        margin-bottom: 1rem;
+    }
+    
+    .error-message {
+        background: #ffebee;
+        color: #c62828;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #d32f2f;
+    }
+    
+    .btn-back {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        background: #667eea;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+    }
+    
+    .btn-back:hover {
+        background: #764ba2;
+    }
+</style>
+{% endblock %}

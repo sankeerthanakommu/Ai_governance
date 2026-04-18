@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Human Review - AI Governance System{% endblock %}
+
+{% block content %}
+<h1>Human Review Queue</h1>
+
+<div class="human-review-container">
+    <div class="review-stats">
+        <div class="stat-card">
+            <h3>Pending Review</h3>
+            <p class="stat-value">5</p>
+        </div>
+        <div class="stat-card">
+            <h3>Reviewed</h3>
+            <p class="stat-value">42</p>
+        </div>
+        <div class="stat-card">
+            <h3>Approve Rate</h3>
+            <p class="stat-value">94%</p>
+        </div>
+    </div>
+    
+    <div class="review-queue">
+        <h2>Cases Pending Human Review</h2>
+        <div class="case-item">
+            <div class="case-header">
+                <span class="case-id">Case #001</span>
+                <span class="case-priority high">HIGH PRIORITY</span>
+            </div>
+            <div class="case-details">
+                <p><strong>Reason for Review:</strong> High bias score detected (0.23)</p>
+                <p><strong>Prediction:</strong> 0.7831</p>
+                <p><strong>Confidence:</strong> 0.92</p>
+                <p><strong>Group:</strong> Group A</p>
+            </div>
+            <div class="case-actions">
+                <button class="btn-approve">✓ Approve</button>
+                <button class="btn-reject">✗ Reject</button>
+                <button class="btn-investigate">🔍 Investigate</button>
+            </div>
+        </div>
+        
+        <div class="case-item">
+            <div class="case-header">
+                <span class="case-id">Case #002</span>
+                <span class="case-priority medium">MEDIUM PRIORITY</span>
+            </div>
+            <div class="case-details">
+                <p><strong>Reason for Review:</strong> Model drift detected (0.18)</p>
+                <p><strong>Prediction:</strong> 0.4523</p>
+                <p><strong>Confidence:</strong> 0.76</p>
+                <p><strong>Group:</strong> Group B</p>
+            </div>
+            <div class="case-actions">
+                <button class="btn-approve">✓ Approve</button>
+                <button class="btn-reject">✗ Reject</button>
+                <button class="btn-investigate">🔍 Investigate</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="review-guidelines">
+        <h2>Review Guidelines</h2>
+        <ul>
+            <li>Check if the prediction is reasonable given the input features</li>
+            <li>Verify fairness across demographic groups</li>
+            <li>Consider business context and domain expertise</li>
+            <li>Document any concerns or anomalies</li>
+            <li>Escalate complex cases to stakeholders</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+    .human-review-container {
+        margin-top: 1.5rem;
+    }
+    
+    .review-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: #f9f9f9;
+        padding: 1.5rem;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .stat-card h3 {
+        color: #666;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .review-queue {
+        margin-bottom: 2rem;
+    }
+    
+    .case-item {
+        background: white;
+        border: 1px solid #e0e0e0;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+    
+    .case-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .case-id {
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .case-priority {
+        padding: 0.3rem 0.8rem;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .case-priority.high {
+        background: #ffcdd2;
+        color: #c62828;
+    }
+    
+    .case-priority.medium {
+        background: #ffe0b2;
+        color: #e65100;
+    }
+    
+    .case-details {
+        background: #f9f9f9;
+        padding: 1rem;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+    }
+    
+    .case-details p {
+        margin-bottom: 0.5rem;
+    }
+    
+    .case-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn-approve, .btn-reject, .btn-investigate {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+    
+    .btn-approve {
+        background: #388e3c;
+        color: white;
+    }
+    
+    .btn-reject {
+        background: #d32f2f;
+        color: white;
+    }
+    
+    .btn-investigate {
+        background: #1976d2;
+        color: white;
+    }
+    
+    .review-guidelines {
+        background: #e8f5e9;
+        padding: 1.5rem;
+        border-radius: 8px;
+        border-left: 4px solid #388e3c;
+    }
+    
+    .review-guidelines ul {
+        margin-left: 1.5rem;
+    }
+    
+    .review-guidelines li {
+        margin-bottom: 0.5rem;
+    }
+</style>
+{% endblock %}

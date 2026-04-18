@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction History - AI Governance System{% endblock %}
+
+{% block content %}
+<h1>Prediction History</h1>
+
+<div class="history-container">
+    <div class="filter-section">
+        <input type="text" id="searchInput" placeholder="Search predictions...">
+        <select id="filterGroup">
+            <option value="">All Groups</option>
+            <option value="group_a">Group A</option>
+            <option value="group_b">Group B</option>
+            <option value="default">Default</option>
+        </select>
+    </div>
+    
+    <table class="predictions-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Prediction</th>
+                <th>Confidence</th>
+                <th>Actual</th>
+                <th>Group</th>
+                <th>Timestamp</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="predictionsBody">
+            {% for pred in predictions %}
+            <tr>
+                <td>{{ pred.id }}</td>
+                <td>{{ "%.4f" | format(pred.prediction) }}</td>
+                <td>{{ "%.2f%%" | format(pred.confidence * 100) }}</td>
+                <td>{{ pred.actual or "—" }}</td>
+                <td>{{ pred.group }}</td>
+                <td>{{ pred.timestamp }}</td>
+                <td>
+                    <button class="btn-small" onclick="updateActual({{ pred.id }})">Update Actual</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .history-container {
+        margin-top: 1rem;
+    }
+    
+    .filter-section {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .filter-section input,
+    .filter-section select {
+        padding: 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    
+    .predictions-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .predictions-table thead {
+        background: #f5f5f5;
+    }
+    
+    .predictions-table th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid #ddd;
+    }
+    
+    .predictions-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #ddd;
+    }
+    
+    .predictions-table tbody tr:hover {
+        background: #f9f9f9;
+    }
+    
+    .btn-small {
+        padding: 0.4rem 0.8rem;
+        background-color: #667eea;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+    
+    .btn-small:hover {
+        background-color: #764ba2;
+    }
+</style>
+
+<script>
+    function updateActual(predictionId) {
+        const actual = prompt('Enter actual result:');
+        if (actual !== null) {
+            fetch(`/api/predictions/${predictionId}/actual?actual=${actual}`, {
+                method: 'PUT'
+            }).then(response => response.json()).then(() => {
+                location.reload();
+            });
+        }
+    }
+    
+    // Filter functionality
+    document.getElementById('filterGroup').addEventListener('change', (e) => {
+        const group = e.target.value;
+        const rows = document.querySelectorAll('#predictionsBody tr');
+        rows.forEach(row => {
+            if (!group || row.cells[4].textContent === group) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

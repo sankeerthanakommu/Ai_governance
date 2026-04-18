@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Bias Analysis - AI Governance System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Bias Analysis & Fairness</h1>
+    <p class="page-subtitle">Monitor and analyze bias patterns across different user groups and demographics</p>
+</div>
+
+<!-- Overall Metrics -->
+<section class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-header">
+            <div class="metric-icon success">
+                <i class="fas fa-users"></i>
+            </div>
+        </div>
+        <div class="metric-title">Total Predictions</div>
+        <div class="metric-value">{{ fairness_data.total_predictions }}</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-header">
+            <div class="metric-icon warning">
+                <i class="fas fa-balance-scale"></i>
+            </div>
+        </div>
+        <div class="metric-title">Overall Bias Score</div>
+        <div class="metric-value">{{ fairness_data.bias_score * 100 | round(2) }}%</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-header">
+            <div class="metric-icon info">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+        </div>
+        <div class="metric-title">Fairness Score</div>
+        <div class="metric-value">{{ fairness_data.fairness_score * 100 | round(2) }}%</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-header">
+            <div class="metric-icon primary">
+                <i class="fas fa-layer-group"></i>
+            </div>
+        </div>
+        <div class="metric-title">Groups Analyzed</div>
+        <div class="metric-value">{{ fairness_data.groups_analyzed | length }}</div>
+    </div>
+</section>
+
+<!-- Group Analysis Table -->
+<section class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h2 class="card-title">Group Fairness Analysis</h2>
+        <p class="card-subtitle">Detailed breakdown of prediction rates across different demographic groups</p>
+    </div>
+
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Group</th>
+                    <th>Positive Rate</th>
+                    <th>Sample Size</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for group_name, positive_rate in fairness_data.group_rates.items() %}
+                <tr>
+                    <td>
+                        <strong>{{ group_name }}</strong>
+                    </td>
+                    <td>{{ positive_rate * 100 | round(2) }}%</td>
+                    <td>N/A</td>
+                    <td>
+                        {% if positive_rate > 0.6 %}
+                            <span class="alert alert-success" style="padding: 0.25rem 0.5rem; display: inline-block;">
+                                <i class="fas fa-check"></i> Fair
+                            </span>
+                        {% elif positive_rate > 0.4 %}
+                            <span class="alert alert-warning" style="padding: 0.25rem 0.5rem; display: inline-block;">
+                                <i class="fas fa-exclamation-triangle"></i> Monitor
+                            </span>
+                        {% else %}
+                            <span class="alert alert-danger" style="padding: 0.25rem 0.5rem; display: inline-block;">
+                                <i class="fas fa-times"></i> Biased
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Recommendations -->
+<section class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h2 class="card-title">Recommendations</h2>
+        <p class="card-subtitle">Actions to improve fairness and reduce bias in your AI system</p>
+    </div>
+
+    <div class="alert alert-info" style="margin-bottom: 1rem;">
+        <i class="fas fa-info-circle"></i>
+        <strong>Analysis Summary:</strong> The system analyzes prediction outcomes across different user groups to identify potential bias patterns.
+    </div>
+
+    <ul style="list-style: none; padding: 0;">
+        {% if fairness_data.bias_score > 0.15 %}
+        <li class="alert alert-danger" style="margin-bottom: 1rem;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>High Bias Detected:</strong> Significant differences in prediction rates between groups. Review training data for demographic imbalances and consider rebalancing your dataset.
+        </li>
+        {% else %}
+        <li class="alert alert-success" style="margin-bottom: 1rem;">
+            <i class="fas fa-check-circle"></i>
+            <strong>Bias Levels Acceptable:</strong> Current bias levels are within acceptable thresholds. Continue regular monitoring.
+        </li>
+        {% endif %}
+
+        {% if fairness_data.groups_analyzed | length < 2 %}
+        <li class="alert alert-warning" style="margin-bottom: 1rem;">
+            <i class="fas fa-users"></i>
+            <strong>Limited Diversity:</strong> Test your model with more demographic groups to ensure comprehensive fairness analysis.
+        </li>
+        {% else %}
+        <li class="alert alert-success" style="margin-bottom: 1rem;">
+            <i class="fas fa-users"></i>
+            <strong>Good Diversity:</strong> Model tested across multiple demographic groups.
+        </li>
+        {% endif %}
+
+        <li class="alert alert-info">
+            <i class="fas fa-lightbulb"></i>
+            <strong>Best Practices:</strong> Regularly audit your AI system for bias, maintain diverse training data, and implement fairness constraints in your model development process.
+        </li>
+    </ul>
+</section>
+{% endblock %}
+        color: #333;
+    }
+    
+    .group-analysis {
+        margin-bottom: 2rem;
+    }
+    
+    .fairness-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+    
+    .fairness-table thead {
+        background: #f5f5f5;
+    }
+    
+    .fairness-table th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid #ddd;
+    }
+    
+    .fairness-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #ddd;
+    }
+    
+    .recommendations {
+        background: #f0f4ff;
+        padding: 1.5rem;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .recommendations h2 {
+        margin-bottom: 1rem;
+    }
+    
+    .recommendations ul {
+        margin-left: 1.5rem;
+    }
+    
+    .recommendations li {
+        margin-bottom: 0.5rem;
+        line-height: 1.6;
+    }
+</style>

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Home - AI Governance System{% endblock %}
+
+{% block content %}
+<div class="home-hero">
+    <h1>Welcome to AI Governance and Compliance Monitoring System</h1>
+    <p>Ensure your AI models are fair, transparent, and compliant</p>
+    
+    <div class="features-grid">
+        <div class="feature-card">
+            <h3>📊 Continuous Monitoring</h3>
+            <p>Monitor AI predictions in real-time for accuracy, bias, and drift</p>
+        </div>
+        
+        <div class="feature-card">
+            <h3>🔍 Bias Detection</h3>
+            <p>Identify and analyze fairness issues across demographic groups</p>
+        </div>
+        
+        <div class="feature-card">
+            <h3>📈 Drift Analysis</h3>
+            <p>Detect model behavior changes and performance degradation</p>
+        </div>
+        
+        <div class="feature-card">
+            <h3>💡 Explainability</h3>
+            <p>Understand why your model makes each decision</p>
+        </div>
+        
+        <div class="feature-card">
+            <h3>🚨 Alert Management</h3>
+            <p>Get notified of compliance issues immediately</p>
+        </div>
+        
+        <div class="feature-card">
+            <h3>📋 Audit Reports</h3>
+            <p>Generate compliance and governance reports</p>
+        </div>
+    </div>
+    
+    <div class="quick-links">
+        <a href="/prediction" class="btn-primary">Make a Prediction</a>
+        <a href="/dashboard" class="btn-primary">View Dashboard</a>
+        <a href="/bias-analysis" class="btn-primary">Analyze Bias</a>
+    </div>
+</div>
+
+<style>
+    .home-hero {
+        text-align: center;
+    }
+    
+    .home-hero h1 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: #333;
+    }
+    
+    .home-hero p {
+        font-size: 1.2rem;
+        color: #666;
+        margin-bottom: 3rem;
+    }
+    
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+    
+    .feature-card {
+        background: #f9f9f9;
+        padding: 1.5rem;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .feature-card h3 {
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+    
+    .feature-card p {
+        color: #666;
+        font-size: 0.95rem;
+    }
+    
+    .quick-links {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn-primary {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        background-color: #667eea;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        transition: background-color 0.3s;
+    }
+    
+    .btn-primary:hover {
+        background-color: #764ba2;
+    }
+</style>
+{% endblock %}

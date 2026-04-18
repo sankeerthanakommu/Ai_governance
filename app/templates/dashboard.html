@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AI Governance System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">AI Governance Dashboard</h1>
+    <p class="page-subtitle">Monitor your AI system's performance, bias, and compliance in real-time</p>
+</div>
+
+<!-- Metrics Overview -->
+<section class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-header">
+            <div class="metric-icon primary">
+                <i class="fas fa-brain"></i>
+            </div>
+        </div>
+        <div class="metric-title">Total Predictions</div>
+        <div class="metric-value">{{ total_predictions }}</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-header">
+            <div class="metric-icon danger">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+        </div>
+        <div class="metric-title">Active Alerts</div>
+        <div class="metric-value">{{ active_alerts }}</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-header">
+            <div class="metric-icon success">
+                <i class="fas fa-chart-line"></i>
+            </div>
+        </div>
+        <div class="metric-title">System Accuracy</div>
+        <div class="metric-value">{{ accuracy }}%</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-header">
+            <div class="metric-icon warning">
+                <i class="fas fa-balance-scale"></i>
+            </div>
+        </div>
+        <div class="metric-title">Bias Score</div>
+        <div class="metric-value">{{ bias_score }}%</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-header">
+            <div class="metric-icon info">
+                <i class="fas fa-random"></i>
+            </div>
+        </div>
+        <div class="metric-title">Drift Score</div>
+        <div class="metric-value">{{ drift_score }}%</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-header">
+            <div class="metric-icon success">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+        </div>
+        <div class="metric-title">System Status</div>
+        <div class="metric-value">{{ system_status }}</div>
+    </div>
+</section>
+
+<!-- Charts Section -->
+<section class="charts-grid">
+    <div class="chart-card">
+        <div class="chart-header">
+            <h2 class="chart-title">Predictions Over Time</h2>
+        </div>
+        <div class="chart-container">
+            <canvas id="predictionsChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <div class="chart-header">
+            <h2 class="chart-title">Bias Analysis</h2>
+        </div>
+        <div class="chart-container">
+            <canvas id="biasChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <div class="chart-header">
+            <h2 class="chart-title">Alerts by Type</h2>
+        </div>
+        <div class="chart-container">
+            <canvas id="alertsChart"></canvas>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Predictions Chart
+    const predictionsCtx = document.getElementById('predictionsChart').getContext('2d');
+    new Chart(predictionsCtx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+                label: 'Predictions',
+                data: [12, 19, 3, 5, 2, 3],
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: '#e2e8f0'
+                    }
+                },
+                x: {
+                    grid: {
+                        color: '#e2e8f0'
+                    }
+                }
+            }
+        }
+    });
+
+    // Bias Chart
+    const biasCtx = document.getElementById('biasChart').getContext('2d');
+    new Chart(biasCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Low Bias', 'Medium Bias', 'High Bias'],
+            datasets: [{
+                data: [65, 25, 10],
+                backgroundColor: [
+                    '#10b981',
+                    '#f59e0b',
+                    '#ef4444'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Alerts Chart
+    const alertsCtx = document.getElementById('alertsChart').getContext('2d');
+    new Chart(alertsCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Bias', 'Drift', 'Performance', 'Security'],
+            datasets: [{
+                label: 'Alerts',
+                data: [3, 2, 1, 0],
+                backgroundColor: [
+                    '#ef4444',
+                    '#f59e0b',
+                    '#3b82f6',
+                    '#10b981'
+                ],
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: '#e2e8f0'
+                    }
+                },
+                x: {
+                    grid: {
+                        color: '#e2e8f0'
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+    
+    .chart-container {
+        background: white;
+        border: 1px solid #e0e0e0;
+        padding: 1.5rem;
+        border-radius: 8px;
+    }
+    
+    .chart-container h2 {
+        margin-bottom: 1rem;
+        color: #333;
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Fetch dashboard data
+    async function loadDashboardData() {
+        try {
+            const response = await fetch('/api/dashboard-data');
+            const data = await response.json();
+            
+            // Initialize charts
+            initPredictionsChart(data);
+            initBiasChart(data);
+            initAlertsChart(data);
+        } catch (error) {
+            console.error('Error loading dashboard data:', error);
+        }
+    }
+    
+    function initPredictionsChart(data) {
+        const ctx = document.getElementById('predictionsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Current', 'Last Week', '2 Weeks Ago', '3 Weeks Ago'],
+                datasets: [{
+                    label: 'Predictions',
+                    data: [data.total_predictions, data.total_predictions * 0.8, data.total_predictions * 0.6, data.total_predictions * 0.4],
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                }
+            }
+        });
+    }
+    
+    function initBiasChart(data) {
+        const ctx = document.getElementById('biasChart').getContext('2d');
+        const biasScore = data.bias_score;
+        const fairPercent = Math.max(0, 100 - (biasScore * 100));
+        const biasPercent = Math.min(100, biasScore * 100);
+        
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Fair', 'Bias Detected'],
+                datasets: [{
+                    data: [fairPercent, biasPercent],
+                    backgroundColor: ['#388e3c', '#d32f2f']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+    
+    function initAlertsChart(data) {
+        const ctx = document.getElementById('alertsChart').getContext('2d');
+        const alertStats = data.alert_stats || {};
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Active', 'Resolved', 'Total'],
+                datasets: [{
+                    label: 'Alerts',
+                    data: [alertStats.active_alerts || 0, alertStats.resolved_alerts || 0, alertStats.total_alerts || 0],
+                    backgroundColor: ['#d32f2f', '#388e3c', '#1976d2']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+    
+    // Load data on page load
+    loadDashboardData();
+</script>
