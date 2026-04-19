@@ -3,1104 +3,660 @@
 {% block title %}Make Prediction - AI Governance System{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1 class="page-title">AI Prediction & Bulk Processing</h1>
-    <p class="page-subtitle">Make individual predictions or upload bulk data for batch processing with comprehensive AI governance monitoring</p>
-</div>
+<div class="container">
+  <div class="hero">
+    <div class="hero-text">
+      <h1><i class="fas fa-brain"></i> Prediction Engine</h1>
+      <p>ML predictions with governance, bias detection & fairness</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><i class="fas fa-cube"></i><div><strong>5</strong><small>Features</small></div></div>
+      <div class="stat"><i class="fas fa-balance-scale"></i><div><strong>3</strong><small>Monitoring</small></div></div>
+      <div class="stat"><i class="fas fa-shield-alt"></i><div><strong>4</strong><small>Fairness</small></div></div>
+    </div>
+  </div>
 
-<!-- Navigation Tabs -->
-<div class="tabs-container">
-    <div class="tabs">
-        <button class="tab-btn active" onclick="showTab('single')">
-            <i class="fas fa-edit"></i>
-            Single Prediction
-        </button>
-        <button class="tab-btn" onclick="showTab('bulk')">
-            <i class="fas fa-upload"></i>
-            Bulk Upload
-        </button>
-        <button class="tab-btn" onclick="showTab('results')">
+  <div class="info-box">
+    <i class="fas fa-info-circle"></i>
+    <h3>Binary Classification Model</h3>
+    <p>Prediction with Bias Detection, Drift Monitoring, Confidence Scores & Explainability</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="tab('single')"><i class="fas fa-edit"></i> Single</button>
+    <button class="tab-btn" onclick="tab('bulk')"><i class="fas fa-upload"></i> Bulk</button>
+  </div>
+
+  <div id="single" class="tab-pane active">
+    <div class="card">
+      <h2>Input Features</h2>
+      <form id="predForm" onsubmit="predict(event)">
+        <div class="grid">
+          <div><label>F1</label><input type="number" id="f1" step="0.01" required></div>
+          <div><label>F2</label><input type="number" id="f2" step="0.01" required></div>
+          <div><label>F3</label><input type="number" id="f3" step="0.01" required></div>
+          <div><label>F4</label><input type="number" id="f4" step="0.01" required></div>
+          <div><label>F5</label><input type="number" id="f5" step="0.01" required></div>
+        </div>
+        <div class="form-group">
+          <label>Demographic Group</label>
+          <select id="group">
+            <option>Default</option>
+            <option>Group A</option>
+            <option>Group B</option>
+            <option>Group C</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-sec" onclick="loadSample()">Sample</button>
+          <button type="button" class="btn-sec" onclick="clearForm()">Clear</button>
+          <button type="submit" class="btn-main">Predict</button>
+        </div>
+      </form>
+
+      <div id="result" class="result-section hidden">
+        <h3>Prediction Result</h3>
+        <div class="pred-box">
+          <div class="pred-label">Result</div>
+          <div class="pred-value" id="val">-</div>
+          <div class="pred-class" id="cls">-</div>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <i class="fas fa-target"></i>
+            <div><strong>Confidence</strong><div id="conf">-</div></div>
+          </div>
+          <div class="metric">
+            <i class="fas fa-balance-scale"></i>
+            <div><strong>Bias</strong><div id="bias">-</div></div>
+          </div>
+          <div class="metric">
             <i class="fas fa-chart-line"></i>
-            Results & Analysis
-        </button>
+            <div><strong>Drift</strong><div id="drift">-</div></div>
+          </div>
+        </div>
+        <button type="button" class="btn-main" style="width:100%" onclick="showAnalysis()">View Analysis</button>
+      </div>
+    </div>
+
+    <div id="analysis" class="card hidden" style="margin-top:2rem">
+      <h2>Analysis</h2>
+      <div class="analysis-grid">
+<!-- AFTER -->
+<div>
+    <h4>Feature Importance</h4>
+    <div style="position: relative; height: 250px; width: 100%;">
+        <canvas id="chart"></canvas>
     </div>
 </div>
-
-<!-- Single Prediction Tab -->
-<div id="singleTab" class="tab-content active">
-    <div class="form-container">
-        <div class="form-card">
-            <div class="card-header">
-                <h2 class="card-title">
-                    <i class="fas fa-brain"></i>
-                    Individual Prediction
-                </h2>
-                <p class="card-subtitle">Enter feature values manually for a single prediction with detailed explainability</p>
-            </div>
-
-            <form id="predictionForm">
-                <div class="features-grid">
-                    <div class="form-group">
-                        <label class="form-label" for="feature1">
-                            <i class="fas fa-hashtag"></i>
-                            Feature 1
-                            <span class="field-help">Numerical input (e.g., -2.5 to 2.5)</span>
-                        </label>
-                        <input type="number" id="feature1" name="feature1" class="form-input" step="0.01" placeholder="e.g., 1.23" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="feature2">
-                            <i class="fas fa-hashtag"></i>
-                            Feature 2
-                            <span class="field-help">Numerical input (e.g., -2.5 to 2.5)</span>
-                        </label>
-                        <input type="number" id="feature2" name="feature2" class="form-input" step="0.01" placeholder="e.g., -0.85" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="feature3">
-                            <i class="fas fa-hashtag"></i>
-                            Feature 3
-                            <span class="field-help">Numerical input (e.g., -2.5 to 2.5)</span>
-                        </label>
-                        <input type="number" id="feature3" name="feature3" class="form-input" step="0.01" placeholder="e.g., 0.45" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="feature4">
-                            <i class="fas fa-hashtag"></i>
-                            Feature 4
-                            <span class="field-help">Numerical input (e.g., -2.5 to 2.5)</span>
-                        </label>
-                        <input type="number" id="feature4" name="feature4" class="form-input" step="0.01" placeholder="e.g., -1.2" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="feature5">
-                            <i class="fas fa-hashtag"></i>
-                            Feature 5
-                            <span class="field-help">Numerical input (e.g., -2.5 to 2.5)</span>
-                        </label>
-                        <input type="number" id="feature5" name="feature5" class="form-input" step="0.01" placeholder="e.g., 0.78" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="group">
-                            <i class="fas fa-users"></i>
-                            User Group
-                            <span class="field-help">For bias detection and fairness monitoring</span>
-                        </label>
-                        <select id="group" name="group" class="form-input form-select">
-                            <option value="default">Default Group</option>
-                            <option value="A">Group A</option>
-                            <option value="B">Group B</option>
-                            <option value="C">Group C</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-actions">
-                    <button type="button" class="btn btn-secondary" onclick="clearForm()">
-                        <i class="fas fa-eraser"></i>
-                        Clear Form
-                    </button>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-magic"></i>
-                        <span>Get Prediction</span>
-                    </button>
-                </div>
-            </form>
-        </div>
+        <div><h4>Decision Path</h4><div id="path" style="padding:1rem;background:#f5f5f5;border-radius:8px;">Processing...</div></div>
+      </div>
     </div>
+  </div>
+
+  <div id="bulk" class="tab-pane">
+    <div class="two-col">
+      <div class="card">
+        <h2>Upload Data</h2>
+        <div class="upload-tabs">
+          <button class="utab active" onclick="upl('csv')">CSV</button>
+          <button class="utab" onclick="upl('json')">JSON</button>
+          <button class="utab" onclick="dlSample()">Sample</button>
+        </div>
+        <div id="csv" class="ucont active">
+          <div class="fmt">CSV with columns: feature1-5, group (optional), actual (optional)</div>
+          <form id="csvForm" onsubmit="uploadCsv(event)" enctype="multipart/form-data">
+            <input type="file" id="csvFile" accept=".csv" required>
+            <button type="submit" class="btn-main" style="width:100%">Upload</button>
+          </form>
+        </div>
+        <div id="json" class="ucont">
+          <div class="fmt">JSON array of objects</div>
+          <form id="jsonForm" onsubmit="uploadJson(event)">
+            <textarea id="jsonData" rows="12" placeholder="[...]" required></textarea>
+            <button type="submit" class="btn-main" style="width:100%">Process</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="bulkResult" class="card hidden">
+        <h2>Results</h2>
+        <div class="summary">
+          <div class="sum-box ok"><i class="fas fa-check"></i><div><strong>Processed</strong><span id="ok">0</span></div></div>
+          <div class="sum-box err"><i class="fas fa-exclamation"></i><div><strong>Errors</strong><span id="err">0</span></div></div>
+          <div class="sum-box info"><i class="fas fa-chart-pie"></i><div><strong>Success</strong><span id="pct">0%</span></div></div>
+        </div>
+        <div class="gov-box">
+          <h4>Governance</h4>
+          <div class="gov-cards">
+            <div><i class="fas fa-balance-scale"></i><div><span>Bias</span><span id="bulkBias">-</span></div></div>
+            <div><i class="fas fa-chart-line"></i><div><span>Drift</span><span id="bulkDrift">-</span></div></div>
+          </div>
+        </div>
+        <div id="table" style="margin-top:1rem;overflow-x:auto"></div>
+      </div>
+
+      <div id="bulkEmpty" class="card empty">
+        <i class="fas fa-inbox"></i>
+        <p>Upload data to see results</p>
+      </div>
+    </div>
+  </div>
 </div>
-
-<!-- Bulk Upload Tab -->
-<div id="bulkTab" class="tab-content">
-    <div class="form-container">
-        <div class="form-card">
-            <div class="card-header">
-                <h2 class="card-title">
-                    <i class="fas fa-upload"></i>
-                    Bulk Data Upload
-                </h2>
-                <p class="card-subtitle">Upload CSV files or JSON data for batch processing with governance monitoring</p>
-            </div>
-
-            <!-- Upload Methods -->
-            <div class="upload-methods">
-                <div class="method-tabs">
-                    <button class="method-btn active" onclick="showUploadMethod('csv')">
-                        <i class="fas fa-file-csv"></i>
-                        CSV Upload
-                    </button>
-                    <button class="method-btn" onclick="showUploadMethod('json')">
-                        <i class="fas fa-code"></i>
-                        JSON Upload
-                    </button>
-                </div>
-            </div>
-
-            <!-- CSV Upload -->
-            <div id="csvUpload" class="upload-section active">
-                <div class="upload-info">
-                    <h4><i class="fas fa-info-circle"></i> CSV Format Requirements</h4>
-                    <div class="format-specs">
-                        <div class="spec-item">
-                            <strong>Required Columns:</strong> feature1, feature2, feature3, feature4, feature5
-                        </div>
-                        <div class="spec-item">
-                            <strong>Optional Columns:</strong> user_id (default: 1), group (default: 'default')
-                        </div>
-                        <div class="spec-item">
-                            <strong>Data Types:</strong> All features must be numeric
-                        </div>
-                    </div>
-                    <div class="sample-csv">
-                        <strong>Sample CSV:</strong>
-                        <pre>feature1,feature2,feature3,feature4,feature5,group
-1.23,-0.85,0.45,-1.2,0.78,Group A
--0.5,1.2,-0.8,0.3,0.9,Group B</pre>
-                    </div>
-                </div>
-
-                <form id="csvUploadForm" enctype="multipart/form-data">
-                    <div class="form-group">
-                        <label class="form-label" for="csvFile">
-                            <i class="fas fa-file-upload"></i>
-                            Select CSV File
-                        </label>
-                        <input type="file" id="csvFile" name="file" accept=".csv" class="form-input" required>
-                        <small class="file-help">Maximum file size: 10MB, CSV format only</small>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-block">
-                        <i class="fas fa-upload"></i>
-                        <span>Upload & Process CSV</span>
-                    </button>
-                </form>
-            </div>
-
-            <!-- JSON Upload -->
-            <div id="jsonUpload" class="upload-section">
-                <div class="upload-info">
-                    <h4><i class="fas fa-info-circle"></i> JSON Format Requirements</h4>
-                    <div class="format-specs">
-                        <div class="spec-item">
-                            <strong>Format:</strong> Array of objects
-                        </div>
-                        <div class="spec-item">
-                            <strong>Required Fields:</strong> feature1, feature2, feature3, feature4, feature5
-                        </div>
-                        <div class="spec-item">
-                            <strong>Optional Fields:</strong> user_id, group
-                        </div>
-                    </div>
-                    <div class="sample-json">
-                        <strong>Sample JSON:</strong>
-                        <pre>[
-  {
-    "feature1": 1.23,
-    "feature2": -0.85,
-    "feature3": 0.45,
-    "feature4": -1.2,
-    "feature5": 0.78,
-    "group": "Group A"
-  },
-  {
-    "feature1": -0.5,
-    "feature2": 1.2,
-    "feature3": -0.8,
-    "feature4": 0.3,
-    "feature5": 0.9,
-    "group": "Group B"
-  }
-]</pre>
-                    </div>
-                </div>
-
-                <form id="jsonUploadForm">
-                    <div class="form-group">
-                        <label class="form-label" for="jsonData">
-                            <i class="fas fa-code"></i>
-                            JSON Data
-                        </label>
-                        <textarea id="jsonData" name="jsonData" class="form-textarea" placeholder='Paste your JSON array here...' rows="10" required></textarea>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-block">
-                        <i class="fas fa-upload"></i>
-                        <span>Upload & Process JSON</span>
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        <!-- Bulk Results -->
-        <div id="bulkResultContainer" class="hidden" style="margin-top: 2rem;">
-            <div class="result-card">
-                <h3><i class="fas fa-check-circle"></i> Bulk Processing Results</h3>
-                <div class="bulk-summary">
-                    <div class="summary-item">
-                        <span class="summary-label">Total Processed:</span>
-                        <span class="summary-value" id="totalProcessed">0</span>
-                    </div>
-                    <div class="summary-item">
-                        <span class="summary-label">Errors:</span>
-                        <span class="summary-value error" id="totalErrors">0</span>
-                    </div>
-                    <div class="summary-item">
-                        <span class="summary-label">Success Rate:</span>
-                        <span class="summary-value" id="successRate">0%</span>
-                    </div>
-                </div>
-
-                <div class="governance-alerts">
-                    <h4>Governance Checks</h4>
-                    <div class="alert-metrics">
-                        <div class="metric-item">
-                            <span class="metric-label">Bias Score:</span>
-                            <span class="metric-value" id="bulkBiasScore">0.00%</span>
-                        </div>
-                        <div class="metric-item">
-                            <span class="metric-label">Drift Score:</span>
-                            <span class="metric-value" id="bulkDriftScore">0.00%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bulk-details">
-                    <h4>Processing Details</h4>
-                    <div id="bulkResultsTable" class="results-table">
-                        <!-- Results will be populated here -->
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Results & Analysis Tab -->
-<div id="resultsTab" class="tab-content">
-    <div class="analysis-container">
-        <div class="analysis-card">
-            <h3><i class="fas fa-chart-line"></i> Prediction Analysis</h3>
-            <p>View detailed analysis of your predictions including explainability and governance metrics.</p>
-
-            <div id="analysisContent">
-                <div class="no-data">
-                    <i class="fas fa-chart-bar"></i>
-                    <p>No predictions to analyze yet. Make some predictions first!</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Results Section (Single Prediction) -->
-<div id="resultContainer" class="hidden" style="margin-top: 2rem;">
-    <div class="result-card">
-        <h3><i class="fas fa-check-circle"></i> Prediction Result</h3>
-        <div class="result-metrics">
-            <div class="result-metric">
-                <span class="result-label">Prediction:</span>
-                <span class="result-value" id="predictionValue"></span>
-            </div>
-            <div class="result-metric">
-                <span class="result-label">Confidence:</span>
-                <span class="result-value" id="confidenceValue"></span>
-            </div>
-            <div class="result-metric">
-                <span class="result-label">Bias Score:</span>
-                <span class="result-value" id="biasValue"></span>
-            </div>
-            <div class="result-metric">
-                <span class="result-label">Drift Score:</span>
-                <span class="result-value" id="driftValue"></span>
-            </div>
-        </div>
-
-        <!-- Explainability Section -->
-        <div class="card" style="margin-top: 2rem;">
-            <div class="card-header">
-                <h2 class="card-title">Explainability</h2>
-                <p class="card-subtitle">Understanding how the AI made this prediction</p>
-            </div>
-
-            <div id="featureImportance">
-                <h4><i class="fas fa-chart-bar"></i> Feature Importance</h4>
-                <div id="importanceChart" style="height: 200px; margin: 1rem 0;">
-                    <canvas id="featureImportanceChart"></canvas>
-                </div>
-            </div>
-
-            <div id="decisionPath" style="margin-top: 2rem;">
-                <h4><i class="fas fa-route"></i> Decision Path</h4>
-                <div id="decisionSteps" class="alert alert-info">
-                    <i class="fas fa-info-circle"></i>
-                    <span>Decision path data will appear here</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Error Section -->
-    <div id="errorContainer" class="hidden" style="margin-top: 2rem;">
-        <div class="alert alert-danger">
-            <i class="fas fa-exclamation-triangle"></i>
-            <span id="errorMessage"></span>
-        </div>
-    </div>
-</div>
-{% endblock %}
-
-{% block js %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-// Tab switching functionality
-function showTab(tabName) {
-    // Hide all tabs
-    document.querySelectorAll('.tab-content').forEach(tab => {
-        tab.classList.remove('active');
-    });
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('active');
-    });
-
-    // Show selected tab
-    document.getElementById(tabName + 'Tab').classList.add('active');
-    event.target.classList.add('active');
-}
-
-function showUploadMethod(method) {
-    // Hide all upload sections
-    document.querySelectorAll('.upload-section').forEach(section => {
-        section.classList.remove('active');
-    });
-    document.querySelectorAll('.method-btn').forEach(btn => {
-        btn.classList.remove('active');
-    });
-
-    // Show selected method
-    document.getElementById(method + 'Upload').classList.add('active');
-    event.target.classList.add('active');
-}
-
-// Clear form function
-function clearForm() {
-    document.getElementById('predictionForm').reset();
-    document.getElementById('resultContainer').classList.add('hidden');
-}
-
-// Single prediction form handling
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('predictionForm');
-    const resultContainer = document.getElementById('resultContainer');
-    const submitBtn = form.querySelector('button[type="submit"]');
-
-    form.addEventListener('submit', async function(e) {
-        e.preventDefault();
-
-        // Show loading state
-        submitBtn.innerHTML = '<span class="loading"></span><span>Processing...</span>';
-        submitBtn.disabled = true;
-
-        // Hide previous results
-        resultContainer.classList.add('hidden');
-
-        try {
-            const formData = new FormData(form);
-            const data = Object.fromEntries(formData.entries());
-
-            // Convert string values to numbers
-            Object.keys(data).forEach(key => {
-                if (key.startsWith('feature')) {
-                    data[key] = parseFloat(data[key]);
-                }
-            });
-
-            const response = await fetch('/api/predict', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(data)
-            });
-
-            if (response.ok) {
-                const result = await response.json();
-
-                // Display results
-                document.getElementById('predictionValue').textContent = result.prediction.toFixed(4);
-                document.getElementById('confidenceValue').textContent = (result.confidence * 100).toFixed(2) + '%';
-                document.getElementById('biasValue').textContent = (result.bias_score * 100).toFixed(2) + '%';
-                document.getElementById('driftValue').textContent = (result.drift_score * 100).toFixed(2) + '%';
-
-                // Display feature importance chart
-                if (result.explanation && result.explanation.feature_importance) {
-                    displayFeatureImportance(result.explanation.feature_importance);
-                }
-
-                // Display decision path
-                if (result.explanation && result.explanation.decision_path) {
-                    displayDecisionPath(result.explanation.decision_path);
-                }
-
-                resultContainer.classList.remove('hidden');
-
-                // Switch to results tab
-                showTab('results');
-                document.getElementById('analysisContent').innerHTML = generateAnalysisContent(result);
-
-            } else {
-                const error = await response.json();
-                alert('Prediction failed: ' + (error.detail || 'Unknown error'));
-            }
-        } catch (error) {
-            alert('Network error: ' + error.message);
-        } finally {
-            // Reset button
-            submitBtn.innerHTML = '<i class="fas fa-magic"></i><span>Get Prediction</span>';
-            submitBtn.disabled = false;
-        }
-    });
-
-    // CSV Upload handling
-    const csvForm = document.getElementById('csvUploadForm');
-    csvForm.addEventListener('submit', async function(e) {
-        e.preventDefault();
-
-        const fileInput = document.getElementById('csvFile');
-        const file = fileInput.files[0];
-
-        if (!file) {
-            alert('Please select a CSV file');
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append('file', file);
-
-        const submitBtn = csvForm.querySelector('button[type="submit"]');
-        submitBtn.innerHTML = '<span class="loading"></span><span>Processing...</span>';
-        submitBtn.disabled = true;
-
-        try {
-            const response = await fetch('/api/predict/bulk', {
-                method: 'POST',
-                body: formData
-            });
-
-            if (response.ok) {
-                const result = await response.json();
-                displayBulkResults(result);
-                showTab('results');
-            } else {
-                const error = await response.json();
-                alert('Bulk upload failed: ' + (error.detail || 'Unknown error'));
-            }
-        } catch (error) {
-            alert('Network error: ' + error.message);
-        } finally {
-            submitBtn.innerHTML = '<i class="fas fa-upload"></i><span>Upload & Process CSV</span>';
-            submitBtn.disabled = false;
-        }
-    });
-
-    // JSON Upload handling
-    const jsonForm = document.getElementById('jsonUploadForm');
-    jsonForm.addEventListener('submit', async function(e) {
-        e.preventDefault();
-
-        const jsonData = document.getElementById('jsonData').value;
-
-        try {
-            const data = JSON.parse(jsonData);
-
-            const submitBtn = jsonForm.querySelector('button[type="submit"]');
-            submitBtn.innerHTML = '<span class="loading"></span><span>Processing...</span>';
-            submitBtn.disabled = true;
-
-            const response = await fetch('/api/predict/bulk-json', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(data)
-            });
-
-            if (response.ok) {
-                const result = await response.json();
-                displayBulkResults(result);
-                showTab('results');
-            } else {
-                const error = await response.json();
-                alert('Bulk upload failed: ' + (error.detail || 'Unknown error'));
-            }
-        } catch (parseError) {
-            alert('Invalid JSON format: ' + parseError.message);
-        } catch (error) {
-            alert('Network error: ' + error.message);
-        } finally {
-            const submitBtn = jsonForm.querySelector('button[type="submit"]');
-            submitBtn.innerHTML = '<i class="fas fa-upload"></i><span>Upload & Process JSON</span>';
-            submitBtn.disabled = false;
-        }
-    });
-});
-
-function displayBulkResults(result) {
-    document.getElementById('totalProcessed').textContent = result.total_processed;
-    document.getElementById('totalErrors').textContent = result.total_errors;
-    document.getElementById('successRate').textContent =
-        result.total_processed + result.total_errors > 0 ?
-        ((result.total_processed / (result.total_processed + result.total_errors)) * 100).toFixed(1) + '%' : '0%';
-
-    document.getElementById('bulkBiasScore').textContent = (result.governance_checks.bias_score * 100).toFixed(2) + '%';
-    document.getElementById('bulkDriftScore').textContent = (result.governance_checks.drift_score * 100).toFixed(2) + '%';
-
-    // Display results table
-    let html = '<table class="results-table"><thead><tr><th>Row/Index</th><th>Status</th><th>Prediction ID</th><th>Prediction</th><th>Confidence</th><th>Details</th></tr></thead><tbody>';
-
-    result.results.forEach(item => {
-        const statusClass = item.status === 'success' ? 'status-pass' : 'status-fail';
-        const predictionId = item.prediction_id || 'N/A';
-        const prediction = item.prediction ? item.prediction.toFixed(4) : 'N/A';
-        const confidence = item.confidence ? (item.confidence * 100).toFixed(2) + '%' : 'N/A';
-        const details = item.error || 'Success';
-
-        html += `<tr>
-            <td>${item.row || item.index}</td>
-            <td><span class="${statusClass}">${item.status}</span></td>
-            <td>${predictionId}</td>
-            <td>${prediction}</td>
-            <td>${confidence}</td>
-            <td>${details}</td>
-        </tr>`;
-    });
-
-    html += '</tbody></table>';
-    document.getElementById('bulkResultsTable').innerHTML = html;
-    document.getElementById('bulkResultContainer').classList.remove('hidden');
-}
-
-function generateAnalysisContent(result) {
-    let html = '<div class="analysis-result">';
-
-    // Prediction Summary
-    html += '<div class="analysis-section">';
-    html += '<h4>Prediction Summary</h4>';
-    html += `<p><strong>Prediction:</strong> ${result.prediction.toFixed(4)}</p>`;
-    html += `<p><strong>Confidence:</strong> ${(result.confidence * 100).toFixed(2)}%</p>`;
-    html += `<p><strong>Prediction ID:</strong> ${result.prediction_id}</p>`;
-    html += '</div>';
-
-    // Governance Metrics
-    html += '<div class="analysis-section">';
-    html += '<h4>Governance Metrics</h4>';
-    html += `<p><strong>Bias Score:</strong> ${(result.bias_score * 100).toFixed(2)}%</p>`;
-    html += `<p><strong>Drift Score:</strong> ${(result.drift_score * 100).toFixed(2)}%</p>`;
-    html += '</div>';
-
-    // Feature Importance
-    if (result.explanation && result.explanation.feature_importance) {
-        html += '<div class="analysis-section">';
-        html += '<h4>Feature Importance</h4>';
-        html += '<div id="featureImportanceChart" style="height: 300px;"><canvas id="analysisFeatureChart"></canvas></div>';
-        html += '</div>';
-
-        // Store data for chart rendering
-        setTimeout(() => {
-            displayFeatureImportanceChart(result.explanation.feature_importance);
-        }, 100);
-    }
-
-    // Decision Path
-    if (result.explanation && result.explanation.decision_path) {
-        html += '<div class="analysis-section">';
-        html += '<h4>Decision Path</h4>';
-        html += '<ol>';
-        result.explanation.decision_path.forEach(step => {
-            html += `<li>${step}</li>`;
-        });
-        html += '</ol>';
-        html += '</div>';
-    }
-
-    html += '</div>';
-    return html;
-}
-
-function displayFeatureImportanceChart(featureImportance) {
-    const ctx = document.getElementById('analysisFeatureChart');
-    if (!ctx) return;
-
-    const labels = Object.keys(featureImportance);
-    const values = Object.values(featureImportance).map(v => v * 100);
-
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: labels,
-            datasets: [{
-                label: 'Importance (%)',
-                data: values,
-                backgroundColor: 'rgba(99, 102, 241, 0.8)',
-                borderColor: '#6366f1',
-                borderWidth: 1,
-                borderRadius: 4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return value + '%';
-                        }
-                    }
-                }
-            }
-        }
-    });
-}
-
-function displayFeatureImportance(featureImportance) {
-    // This function is kept for backward compatibility
-    // The analysis tab now uses displayFeatureImportanceChart
-}
-
-function displayDecisionPath(decisionPath) {
-    // This function is kept for backward compatibility
-}
-        const ctx = document.getElementById('featureImportanceChart').getContext('2d');
-
-        const labels = Object.keys(featureImportance);
-        const values = Object.values(featureImportance).map(v => v * 100);
-
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Importance (%)',
-                    data: values,
-                    backgroundColor: 'rgba(99, 102, 241, 0.8)',
-                    borderColor: '#6366f1',
-                    borderWidth: 1,
-                    borderRadius: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: function(value) {
-                                return value + '%';
-                            }
-                        }
-                    }
-                }
-            }
-        });
-    }
-
-    function displayDecisionPath(decisionPath) {
-        const container = document.getElementById('decisionSteps');
-        container.innerHTML = '<i class="fas fa-route"></i><strong>Decision Steps:</strong><ol>' +
-            decisionPath.map(step => `<li>${step}</li>`).join('') +
-            '</ol>';
-    }
-
-    function showError(message) {
-        document.getElementById('errorMessage').textContent = message;
-        errorContainer.classList.remove('hidden');
-    }
-});
-</script>
 
 <style>
-/* Tab Navigation */
-.tabs-container {
-    margin-bottom: 2rem;
+* { margin:0; padding:0; box-sizing:border-box; }
+:root { --main: #6366f1; --ok: #10b981; --err: #ef4444; --warn: #eab308; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+input, select, textarea { font: inherit; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+.hero {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px;
+  padding: 3rem 2rem;
+  margin-bottom: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3rem;
 }
 
+.hero-text h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+.hero-text p { font-size: 1.1rem; opacity: 0.9; }
+.hero-stats { display: flex; gap: 2rem; }
+.stat {
+  text-align: center;
+  background: rgba(255,255,255,0.1);
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+}
+.stat i { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+.stat div { margin-top: 0.5rem; }
+.stat strong { font-size: 1.8rem; display: block; }
+.stat small { font-size: 0.8rem; opacity: 0.8; display: block; margin-top: 0.25rem; }
+
+.info-box {
+  background: linear-gradient(135deg, #f0f7ff, #e0fdf4);
+  border: 2px solid #3b82f6;
+  border-radius: 12px;
+  padding: 2rem;
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+}
+.info-box i { font-size: 2.5rem; color: #3b82f6; flex-shrink: 0; }
+.info-box h3 { margin-bottom: 0.5rem; color: #0c4a6e; }
+
 .tabs {
-    display: flex;
-    background: #f8f9fa;
-    border-radius: 8px;
-    padding: 4px;
-    gap: 4px;
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid #e5e7eb;
 }
 
 .tab-btn {
-    flex: 1;
-    padding: 0.75rem 1rem;
-    border: none;
-    background: transparent;
-    color: #666;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
+  background: none;
+  border: none;
+  padding: 1rem 1.5rem;
+  cursor: pointer;
+  color: #6b7280;
+  font-weight: 500;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  position: relative;
+  bottom: -2px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.tab-btn:hover {
-    background: #e9ecef;
-    color: #333;
+.tab-btn:hover { color: #1f2937; }
+.tab-btn.active { color: var(--main); border-bottom-color: var(--main); }
+
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-bottom: 2rem;
 }
 
-.tab-btn.active {
-    background: white;
-    color: #6366f1;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+.card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
 
-.tab-content {
-    display: none;
+.card h2 {
+  font-size: 1.25rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-.tab-content.active {
-    display: block;
+.card h4 { margin-bottom: 1rem; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
-/* Features Grid */
-.features-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1.5rem;
-    margin-bottom: 2rem;
+.grid > div { display: flex; flex-direction: column; }
+.grid label, .form-group label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #1f2937;
 }
 
-.field-help {
-    display: block;
-    font-size: 0.8rem;
-    color: #666;
-    margin-top: 0.25rem;
+.grid input, .form-group input, .form-group select, textarea {
+  padding: 0.75rem;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.95rem;
 }
 
-/* Form Actions */
-.form-actions {
-    display: flex;
-    gap: 1rem;
-    justify-content: flex-end;
-    margin-top: 2rem;
+.grid input:focus, .form-group input:focus, .form-group select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--main);
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
 }
 
-/* Upload Methods */
-.upload-methods {
-    margin-bottom: 2rem;
+.form-group { margin-bottom: 1.5rem; }
+
+.btn-row {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
 }
 
-.method-tabs {
-    display: flex;
-    background: #f8f9fa;
-    border-radius: 6px;
-    padding: 4px;
-    gap: 4px;
-    margin-bottom: 1.5rem;
+.btn-main {
+  background: var(--main);
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.method-btn {
-    flex: 1;
-    padding: 0.5rem 1rem;
-    border: none;
-    background: transparent;
-    color: #666;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-weight: 500;
+.btn-main:hover { background: #4f46e5; }
+
+.btn-sec {
+  background: #f3f4f6;
+  color: #1f2937;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
 }
 
-.method-btn:hover {
-    background: #e9ecef;
-    color: #333;
+.btn-sec:hover { background: #e5e7eb; }
+
+.pred-box {
+  background: linear-gradient(135deg, #f0fdf4, #e0fdf4);
+  border: 2px solid var(--ok);
+  border-radius: 10px;
+  padding: 2rem;
+  text-align: center;
+  margin-bottom: 1.5rem;
 }
 
-.method-btn.active {
-    background: #6366f1;
-    color: white;
+.pred-label { font-size: 0.85rem; color: #059669; font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem; }
+.pred-value { font-size: 3.5rem; font-weight: 700; color: var(--ok); font-family: monospace; margin: 0.5rem 0; }
+.pred-class { font-size: 1.2rem; font-weight: 600; color: #059669; }
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
 
-.upload-section {
-    display: none;
+.metric {
+  background: #f9fafb;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  transition: all 0.2s;
 }
 
-.upload-section.active {
-    display: block;
+.metric:hover { border-color: var(--main); box-shadow: 0 4px 12px rgba(99,102,241,0.1); }
+.metric i { font-size: 1.5rem; color: var(--main); }
+.metric strong { display: block; font-size: 0.85rem; color: #6b7280; margin-bottom: 0.25rem; }
+.metric div div { font-size: 1.5rem; font-weight: 700; color: #1f2937; }
+
+.result-section {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid #e5e7eb;
 }
 
-/* Upload Info */
-.upload-info {
-    background: #f8f9fa;
-    padding: 1.5rem;
-    border-radius: 8px;
-    margin-bottom: 2rem;
+.result-section h3 {
+  font-size: 1.25rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #1f2937;
 }
 
-.upload-info h4 {
-    margin-bottom: 1rem;
-    color: #333;
+.hidden { display: none !important; }
+
+.analysis-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
 }
 
-.format-specs {
-    margin-bottom: 1.5rem;
+.upload-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #e5e7eb;
 }
 
-.spec-item {
-    margin-bottom: 0.5rem;
-    padding: 0.5rem;
-    background: white;
-    border-radius: 4px;
-    border-left: 3px solid #6366f1;
+.utab {
+  background: none;
+  border: none;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  color: #6b7280;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  position: relative;
+  bottom: -2px;
 }
 
-.sample-csv, .sample-json {
-    margin-top: 1rem;
+.utab.active { color: var(--main); border-bottom-color: var(--main); }
+.utab:hover { color: #1f2937; }
+
+.ucont { display: none; }
+.ucont.active { display: block; }
+
+.fmt {
+  background: #f9fafb;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: #6b7280;
 }
 
-.sample-csv pre, .sample-json pre {
-    background: #2d3748;
-    color: #e2e8f0;
-    padding: 1rem;
-    border-radius: 4px;
-    overflow-x: auto;
-    font-size: 0.8rem;
+#csvForm, #jsonForm { display: flex; flex-direction: column; gap: 1rem; }
+#csvFile, #jsonData { padding: 0.75rem; border: 1.5px solid #e5e7eb; border-radius: 8px; }
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
 
-/* File Input */
-.file-help {
-    display: block;
-    margin-top: 0.5rem;
-    color: #666;
-    font-size: 0.8rem;
+.sum-box {
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
 }
 
-/* Bulk Results */
-.bulk-summary {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 1rem;
-    margin-bottom: 2rem;
+.sum-box.ok { background: #f0fdf4; border: 1.5px solid var(--ok); }
+.sum-box.err { background: #fef2f2; border: 1.5px solid var(--err); }
+.sum-box.info { background: #f0f9ff; border: 1.5px solid #0284c7; }
+
+.sum-box i {
+  font-size: 2rem;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: white;
+  flex-shrink: 0;
 }
 
-.summary-item {
-    text-align: center;
-    padding: 1rem;
-    background: #f8f9fa;
-    border-radius: 8px;
+.sum-box.ok i { background: var(--ok); }
+.sum-box.err i { background: var(--err); }
+.sum-box.info i { background: #0284c7; }
+
+.sum-box strong { display: block; font-size: 0.8rem; color: #6b7280; margin-bottom: 0.25rem; }
+.sum-box span { display: block; font-size: 1.8rem; font-weight: 700; color: #1f2937; }
+
+.gov-box {
+  background: #f9fafb;
+  padding: 1.5rem;
+  border-radius: 10px;
+  margin-bottom: 1.5rem;
 }
 
-.summary-label {
-    display: block;
-    font-size: 0.9rem;
-    color: #666;
-    margin-bottom: 0.5rem;
+.gov-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
-.summary-value {
-    display: block;
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: #333;
+.gov-cards > div {
+  background: white;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
 }
 
-.summary-value.error {
-    color: #d32f2f;
+.gov-cards i { font-size: 1.5rem; color: var(--main); }
+.gov-cards span:first-of-type { display: block; font-size: 0.8rem; color: #6b7280; }
+.gov-cards span:last-of-type { display: block; font-size: 1.4rem; font-weight: 700; color: #1f2937; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
 }
 
-.governance-alerts {
-    margin-bottom: 2rem;
+table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  background: #f9fafb;
+  border-bottom: 2px solid #e5e7eb;
 }
 
-.governance-alerts h4 {
-    margin-bottom: 1rem;
-    color: #333;
+table td { padding: 1rem; border-bottom: 1px solid #e5e7eb; }
+table tbody tr:hover { background: #f9fafb; }
+
+@media (max-width: 1024px) {
+  .hero { flex-direction: column; text-align: center; gap: 1.5rem; }
+  .two-col, .analysis-grid { grid-template-columns: 1fr; }
+  .metrics { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .gov-cards { grid-template-columns: 1fr; }
 }
 
-.alert-metrics {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
-}
-
-.metric-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem;
-    background: #f8f9fa;
-    border-radius: 8px;
-}
-
-.metric-label {
-    font-weight: 500;
-    color: #333;
-}
-
-.metric-value {
-    font-weight: bold;
-    color: #6366f1;
-}
-
-/* Results Table */
-.results-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 1rem;
-}
-
-.results-table th,
-.results-table td {
-    padding: 0.75rem;
-    text-align: left;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.results-table th {
-    background: #f8f9fa;
-    font-weight: 600;
-    color: #333;
-}
-
-.results-table tr:hover {
-    background: #f8f9fa;
-}
-
-/* Analysis Container */
-.analysis-container {
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-.analysis-card {
-    background: white;
-    padding: 2rem;
-    border-radius: 12px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.analysis-result {
-    margin-top: 2rem;
-}
-
-.analysis-section {
-    margin-bottom: 2rem;
-    padding: 1.5rem;
-    background: #f8f9fa;
-    border-radius: 8px;
-}
-
-.analysis-section h4 {
-    margin-bottom: 1rem;
-    color: #333;
-    border-bottom: 2px solid #6366f1;
-    padding-bottom: 0.5rem;
-}
-
-.no-data {
-    text-align: center;
-    padding: 3rem;
-    color: #666;
-}
-
-.no-data i {
-    font-size: 3rem;
-    margin-bottom: 1rem;
-    color: #cbd5e0;
-}
-
-/* Result Metrics */
-.result-metrics {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
-    margin-top: 1rem;
-}
-
-.result-metric {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem;
-    background: #f8f9fa;
-    border-radius: 8px;
-}
-
-.result-label {
-    font-weight: 500;
-    color: #333;
-}
-
-.result-value {
-    font-weight: bold;
-    color: #6366f1;
-}
-
-/* Loading Animation */
-.loading {
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    border: 2px solid #f3f3f3;
-    border-top: 2px solid #6366f1;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-    margin-right: 0.5rem;
-}
-
-@keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-    .tabs {
-        flex-direction: column;
-    }
-
-    .features-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .form-actions {
-        flex-direction: column;
-    }
-
-    .method-tabs {
-        flex-direction: column;
-    }
-
-    .bulk-summary,
-    .alert-metrics {
-        grid-template-columns: 1fr;
-    }
-
-    .result-metrics {
-        grid-template-columns: 1fr;
-    }
+@media (max-width: 640px) {
+  .container { padding: 1rem; }
+  .hero { padding: 2rem 1rem; }
+  .hero-text h1 { font-size: 1.8rem; }
+  .grid { grid-template-columns: 1fr; }
+  .pred-value { font-size: 2.5rem; }
+  .btn-row { flex-wrap: wrap; }
 }
 </style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+function tab(t) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(t).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function upl(u) {
+  document.querySelectorAll('.ucont').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.utab').forEach(b => b.classList.remove('active'));
+  document.getElementById(u).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function loadSample() {
+  document.getElementById('f1').value = 1.23;
+  document.getElementById('f2').value = -0.85;
+  document.getElementById('f3').value = 0.45;
+  document.getElementById('f4').value = -1.2;
+  document.getElementById('f5').value = 0.78;
+  alert('Sample loaded');
+}
+
+function dlSample() {
+  const csv = 'feature1,feature2,feature3,feature4,feature5,group,actual\n1,2,3,4,5,Group A,1\n4,5,6,7,8,Group B,0';
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sample.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearForm() {
+  document.getElementById('predForm').reset();
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('analysis').classList.add('hidden');
+}
+
+function showAnalysis() {
+  document.getElementById('analysis').classList.remove('hidden');
+  document.getElementById('analysis').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function predict(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        feature1: parseFloat(document.getElementById('f1').value),
+        feature2: parseFloat(document.getElementById('f2').value),
+        feature3: parseFloat(document.getElementById('f3').value),
+        feature4: parseFloat(document.getElementById('f4').value),
+        feature5: parseFloat(document.getElementById('f5').value),
+        group: document.getElementById('group').value
+      })
+    });
+    const r = await res.json();
+    if (res.ok) {
+      document.getElementById('result').classList.remove('hidden');
+      document.getElementById('val').textContent = r.prediction.toFixed(4);
+      document.getElementById('cls').textContent = r.prediction > 0.5 ? 'Positive (1)' : 'Negative (0)';
+      document.getElementById('conf').textContent = (r.confidence * 100).toFixed(1) + '%';
+      document.getElementById('bias').textContent = (r.bias_score * 100).toFixed(1) + '%';
+      document.getElementById('drift').textContent = (r.drift_score * 100).toFixed(1) + '%';
+      if (r.explanation?.feature_importance) drawChart(r.explanation.feature_importance);
+    } else alert('Error: ' + r.detail);
+  } catch (e) { alert('Error: ' + e.message); }
+  btn.disabled = false;
+}
+
+async function uploadCsv(e) {
+  e.preventDefault();
+  const file = document.getElementById('csvFile').files[0];
+  if (!file) return;
+  const fd = new FormData();
+  fd.append('file', file);
+  try {
+    const res = await fetch('/api/predict/bulk', { method: 'POST', body: fd });
+    const r = await res.json();
+    if (res.ok) showBulkResults(r);
+    else alert('Error');
+  } catch (e) { alert(e.message); }
+}
+
+async function uploadJson(e) {
+  e.preventDefault();
+  try {
+    const data = JSON.parse(document.getElementById('jsonData').value);
+    const res = await fetch('/api/predict/bulk-json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const r = await res.json();
+    if (res.ok) showBulkResults(r);
+    else alert('Error');
+  } catch (e) { alert(e.message); }
+}
+
+function showBulkResults(r) {
+  document.getElementById('bulkEmpty').classList.add('hidden');
+  document.getElementById('bulkResult').classList.remove('hidden');
+  document.getElementById('ok').textContent = r.total_processed;
+  document.getElementById('err').textContent = r.total_errors;
+  const total = r.total_processed + r.total_errors;
+  document.getElementById('pct').textContent = total > 0 ? ((r.total_processed/total)*100).toFixed(0) + '%' : '0%';
+  document.getElementById('bulkBias').textContent = r.governance_checks?.bias_score ? (r.governance_checks.bias_score*100).toFixed(1) + '%' : '-';
+  document.getElementById('bulkDrift').textContent = r.governance_checks?.drift_score ? (r.governance_checks.drift_score*100).toFixed(1) + '%' : '-';
+  
+  let html = '<table><tr><th>Row</th><th>Status</th><th>ID</th><th>Value</th><th>Conf</th><th>Details</th></tr>';
+  (r.results || []).forEach((row, i) => {
+    const ok = row.status === 'success';
+    html += `<tr><td>${i+1}</td><td>${ok?'✓':'✗'}</td><td>${row.prediction_id||'-'}</td><td>${row.prediction?.toFixed(3)||'-'}</td><td>${row.confidence?(row.confidence*100).toFixed(0)+'%':'-'}</td><td>${row.error||'OK'}</td></tr>`;
+  });
+  html += '</table>';
+  document.getElementById('table').innerHTML = html;
+}
+
+function drawChart(imp) {
+  const ctx = document.getElementById('chart');
+  if (!ctx) return;
+  if (window.c) window.c.destroy();
+  window.c = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: Object.keys(imp),
+      datasets: [{
+        label: 'Importance',
+        data: Object.values(imp),
+        backgroundColor: '#6366f1', 
+        borderColor: '#4f46e5',
+        borderWidth: 2,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true } },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+</script>
 {% endblock %}

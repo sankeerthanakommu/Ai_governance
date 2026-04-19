@@ -49,16 +49,17 @@ async def get_summary_report(db: Session = Depends(get_db)):
         recent_predictions = db.query(Prediction).order_by(Prediction.timestamp.desc()).limit(10).all()
         active_alerts = db.query(Alert).filter(Alert.resolved == False).count()
         
-        accuracy = 0.0
-        if recent_predictions:
-            correct = sum(1 for p in recent_predictions if p.actual is not None and abs(p.prediction - p.actual) < 0.5)
-            accuracy = (correct / len(recent_predictions)) * 100
+        valid_predictions = [p for p in recent_predictions if p.actual is not None]
+        accuracy = None
+        if valid_predictions:
+            correct = sum(1 for p in valid_predictions if abs(p.prediction - p.actual) < 0.5)
+            accuracy = (correct / len(valid_predictions)) * 100
         
         return {
             "total_predictions": total_predictions,
             "recent_predictions_count": len(recent_predictions),
             "active_alerts": active_alerts,
-            "average_accuracy": round(accuracy, 2),
+            "average_accuracy": round(accuracy, 2) if accuracy is not None else None,
             "system_status": "Healthy" if active_alerts < 5 else "Warning"
         }
     except Exception as e:

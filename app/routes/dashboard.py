@@ -26,12 +26,13 @@ async def dashboard(request: Request, db: Session = Depends(get_db)):
         total_alerts = db.query(Alert).count()
         active_alerts = db.query(Alert).filter(Alert.resolved == False).count()
         
-        recent_predictions = db.query(Prediction).order_by(Prediction.timestamp.desc()).limit(10).all()
+        all_predictions = db.query(Prediction).order_by(Prediction.timestamp.desc()).all()
         
-        accuracy = 0.0
-        if recent_predictions:
-            correct = sum(1 for p in recent_predictions if p.actual is not None and abs(p.prediction - p.actual) < 0.5)
-            accuracy = (correct / len(recent_predictions)) * 100
+        valid_predictions = [p for p in all_predictions if p.actual is not None]
+        accuracy = None
+        if valid_predictions:
+            correct = sum(1 for p in valid_predictions if abs(p.prediction - p.actual) < 0.5)
+            accuracy = (correct / len(valid_predictions)) * 100
         
         bias_score = check_bias(db)
         drift_score = check_drift(db)
@@ -41,7 +42,7 @@ async def dashboard(request: Request, db: Session = Depends(get_db)):
             "total_predictions": total_predictions,
             "total_alerts": total_alerts,
             "active_alerts": active_alerts,
-            "accuracy": round(accuracy, 2),
+            "accuracy": round(accuracy, 2) if accuracy is not None else None,
             "bias_score": round(bias_score * 100, 2),
             "drift_score": round(drift_score * 100, 2),
             "system_status": "Healthy" if active_alerts < 5 else "Warning"
@@ -60,10 +61,11 @@ async def dashboard_data(db: Session = Depends(get_db)):
         
         recent_preds = db.query(Prediction).order_by(Prediction.timestamp.desc()).limit(20).all()
         
-        accuracy = 0.0
-        if recent_preds:
-            correct = sum(1 for p in recent_preds if p.actual is not None and abs(p.prediction - p.actual) < 0.5)
-            accuracy = (correct / len(recent_preds)) * 100
+        valid_predictions = [p for p in recent_preds if p.actual is not None]
+        accuracy = None
+        if valid_predictions:
+            correct = sum(1 for p in valid_predictions if abs(p.prediction - p.actual) < 0.5)
+            accuracy = (correct / len(valid_predictions)) * 100
         
         bias_score = check_bias(db)
         drift_score = check_drift(db)
@@ -72,7 +74,7 @@ async def dashboard_data(db: Session = Depends(get_db)):
         return {
             "total_predictions": total_predictions,
             "active_alerts": active_alerts,
-            "accuracy": round(accuracy, 2),
+            "accuracy": round(accuracy, 2) if accuracy is not None else None,
             "bias_score": round(bias_score, 4),
             "drift_score": round(drift_score, 4),
             "alert_stats": alert_stats,

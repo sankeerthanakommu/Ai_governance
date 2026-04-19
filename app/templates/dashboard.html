@@ -37,7 +37,7 @@
             </div>
         </div>
         <div class="metric-title">System Accuracy</div>
-        <div class="metric-value">{{ accuracy }}%</div>
+        <div class="metric-value">{% if accuracy is none %}N/A{% else %}{{ accuracy }}%{% endif %}</div>
     </div>
 
     <div class="metric-card">

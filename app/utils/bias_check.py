@@ -2,14 +2,10 @@ from sqlalchemy.orm import Session
 from app.database.models import Prediction
 
 def check_bias(db: Session):
-    # Simple bias check: difference in positive predictions between groups
-    group_a = db.query(Prediction).filter(Prediction.group == "A").all()
-    group_b = db.query(Prediction).filter(Prediction.group == "B").all()
-    if group_a and group_b:
-        rate_a = sum(1 for p in group_a if p.prediction > 0.5) / len(group_a)
-        rate_b = sum(1 for p in group_b if p.prediction > 0.5) / len(group_b)
-        return abs(rate_a - rate_b)
-    return 0.0
+    """Compute bias score across all groups using overall fairness metrics."""
+    fairness_data = analyze_fairness_metrics(db)
+    return fairness_data.get("bias_score", 0.0)
+
 
 def analyze_fairness_metrics(db: Session):
     """Analyze fairness metrics across different groups"""

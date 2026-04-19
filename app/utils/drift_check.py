@@ -3,20 +3,26 @@ from app.database.models import Prediction
 import numpy as np
 
 def check_drift(db: Session):
-    # Simple drift check: compare recent vs old predictions
-    recent = db.query(Prediction).order_by(Prediction.timestamp.desc()).limit(50).all()
-    old = db.query(Prediction).order_by(Prediction.timestamp).limit(50).all()
-    if recent and old:
-        recent_mean = np.mean([p.prediction for p in recent])
-        old_mean = np.mean([p.prediction for p in old])
-        return abs(recent_mean - old_mean)
-    return 0.0
+    # Drift check: compare the mean of earlier and later predictions
+    predictions = db.query(Prediction).order_by(Prediction.timestamp).all()
+    if len(predictions) < 2:
+        return 0.0
+
+    mid = len(predictions) // 2
+    old_preds = predictions[:mid]
+    recent_preds = predictions[mid:]
+    if not old_preds or not recent_preds:
+        return 0.0
+
+    old_mean = np.mean([p.prediction for p in old_preds])
+    recent_mean = np.mean([p.prediction for p in recent_preds])
+    return abs(recent_mean - old_mean)
 
 def get_drift_analysis(db: Session):
     """Get detailed drift analysis"""
     predictions = db.query(Prediction).order_by(Prediction.timestamp).all()
     
-    if len(predictions) < 100:
+    if len(predictions) < 2:
         return {
             "drift_score": 0.0,
             "analysis": "Insufficient data for drift analysis",
