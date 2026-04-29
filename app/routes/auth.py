@@ -63,9 +63,16 @@ async def read_users_me(token: str = Depends(oauth2_scheme), db: Session = Depen
         "role": user.role
     }
 
+@router.get("/logout")
+async def logout_get(request: Request):
+    """Logout user by clearing token via GET redirect."""
+    response = RedirectResponse(url="/login")
+    response.delete_cookie("access_token")
+    return response
+
 @router.post("/logout")
 async def logout(request: Request):
-    """Logout user by clearing token."""
+    """Logout user by clearing token via POST redirect."""
     response = RedirectResponse(url="/login")
     response.delete_cookie("access_token")
     return response

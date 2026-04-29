@@ -69,19 +69,19 @@
                 </tr>
             </thead>
             <tbody>
-                {% for group_name, positive_rate in fairness_data.group_rates.items() %}
+                {% for stats in fairness_data.group_stats %}
                 <tr>
                     <td>
-                        <strong>{{ group_name }}</strong>
+                        <strong>{{ stats.name }}</strong>
                     </td>
-                    <td>{{ positive_rate * 100 | round(2) }}%</td>
-                    <td>N/A</td>
+                    <td>{{ stats.positive_rate * 100 | round(2) }}%</td>
+                    <td>{{ stats.count }}</td>
                     <td>
-                        {% if positive_rate > 0.6 %}
+                        {% if stats.status == "Fair" %}
                             <span class="alert alert-success" style="padding: 0.25rem 0.5rem; display: inline-block;">
                                 <i class="fas fa-check"></i> Fair
                             </span>
-                        {% elif positive_rate > 0.4 %}
+                        {% elif stats.status == "Monitor" %}
                             <span class="alert alert-warning" style="padding: 0.25rem 0.5rem; display: inline-block;">
                                 <i class="fas fa-exclamation-triangle"></i> Monitor
                             </span>

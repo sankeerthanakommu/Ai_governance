@@ -106,18 +106,37 @@
 {% block js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Predictions Chart
-    const predictionsCtx = document.getElementById('predictionsChart').getContext('2d');
-    new Chart(predictionsCtx, {
+async function loadDashboardData() {
+    try {
+        const response = await fetch('/api/dashboard-data');
+        const data = await response.json();
+
+        initPredictionsChart(data);
+        initBiasChart(data);
+        initAlertsChart(data);
+    } catch (error) {
+        console.error('Error loading dashboard data:', error);
+    }
+}
+
+function initPredictionsChart(data) {
+    const ctx = document.getElementById('predictionsChart').getContext('2d');
+    const labels = (data.prediction_history && data.prediction_history.labels.length)
+        ? data.prediction_history.labels
+        : ['No Data'];
+    const values = (data.prediction_history && data.prediction_history.values.length)
+        ? data.prediction_history.values
+        : [0];
+
+    new Chart(ctx, {
         type: 'line',
         data: {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            labels,
             datasets: [{
                 label: 'Predictions',
-                data: [12, 19, 3, 5, 2, 3],
-                borderColor: '#6366f1',
-                backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                data: values,
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
                 tension: 0.4,
                 fill: true
             }]
@@ -127,7 +146,7 @@ document.addEventListener('DOMContentLoaded', function() {
             maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    display: false
+                    display: true
                 }
             },
             scales: {
@@ -145,21 +164,21 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     });
+}
 
-    // Bias Chart
-    const biasCtx = document.getElementById('biasChart').getContext('2d');
-    new Chart(biasCtx, {
+function initBiasChart(data) {
+    const ctx = document.getElementById('biasChart').getContext('2d');
+    const biasScore = Number(data.bias_score) || 0;
+    const fairPercent = Math.max(0, 100 - (biasScore * 100));
+    const biasPercent = Math.min(100, biasScore * 100);
+
+    new Chart(ctx, {
         type: 'doughnut',
         data: {
-            labels: ['Low Bias', 'Medium Bias', 'High Bias'],
+            labels: ['Fair', 'Bias Detected'],
             datasets: [{
-                data: [65, 25, 10],
-                backgroundColor: [
-                    '#10b981',
-                    '#f59e0b',
-                    '#ef4444'
-                ],
-                borderWidth: 0
+                data: [fairPercent, biasPercent],
+                backgroundColor: ['#388e3c', '#d32f2f']
             }]
         },
         options: {
@@ -172,22 +191,20 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     });
+}
 
-    // Alerts Chart
-    const alertsCtx = document.getElementById('alertsChart').getContext('2d');
-    new Chart(alertsCtx, {
+function initAlertsChart(data) {
+    const ctx = document.getElementById('alertsChart').getContext('2d');
+    const alertStats = data.alert_stats || {};
+
+    new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: ['Bias', 'Drift', 'Performance', 'Security'],
+            labels: ['Active', 'Resolved', 'Total'],
             datasets: [{
                 label: 'Alerts',
-                data: [3, 2, 1, 0],
-                backgroundColor: [
-                    '#ef4444',
-                    '#f59e0b',
-                    '#3b82f6',
-                    '#10b981'
-                ],
+                data: [alertStats.active_alerts || 0, alertStats.resolved_alerts || 0, alertStats.total_alerts || 0],
+                backgroundColor: ['#d32f2f', '#388e3c', '#1976d2'],
                 borderRadius: 4
             }]
         },
@@ -214,119 +231,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     });
-});
+}
+
+loadDashboardData();
 </script>
 {% endblock %}
-        gap: 2rem;
-        margin-top: 2rem;
-    }
-    
-    .chart-container {
-        background: white;
-        border: 1px solid #e0e0e0;
-        padding: 1.5rem;
-        border-radius: 8px;
-    }
-    
-    .chart-container h2 {
-        margin-bottom: 1rem;
-        color: #333;
-    }
-</style>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-    // Fetch dashboard data
-    async function loadDashboardData() {
-        try {
-            const response = await fetch('/api/dashboard-data');
-            const data = await response.json();
-            
-            // Initialize charts
-            initPredictionsChart(data);
-            initBiasChart(data);
-            initAlertsChart(data);
-        } catch (error) {
-            console.error('Error loading dashboard data:', error);
-        }
-    }
-    
-    function initPredictionsChart(data) {
-        const ctx = document.getElementById('predictionsChart').getContext('2d');
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: ['Current', 'Last Week', '2 Weeks Ago', '3 Weeks Ago'],
-                datasets: [{
-                    label: 'Predictions',
-                    data: [data.total_predictions, data.total_predictions * 0.8, data.total_predictions * 0.6, data.total_predictions * 0.4],
-                    borderColor: '#667eea',
-                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
-                    tension: 0.4
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        display: true
-                    }
-                }
-            }
-        });
-    }
-    
-    function initBiasChart(data) {
-        const ctx = document.getElementById('biasChart').getContext('2d');
-        const biasScore = data.bias_score;
-        const fairPercent = Math.max(0, 100 - (biasScore * 100));
-        const biasPercent = Math.min(100, biasScore * 100);
-        
-        new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Fair', 'Bias Detected'],
-                datasets: [{
-                    data: [fairPercent, biasPercent],
-                    backgroundColor: ['#388e3c', '#d32f2f']
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }
-        });
-    }
-    
-    function initAlertsChart(data) {
-        const ctx = document.getElementById('alertsChart').getContext('2d');
-        const alertStats = data.alert_stats || {};
-        
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: ['Active', 'Resolved', 'Total'],
-                datasets: [{
-                    label: 'Alerts',
-                    data: [alertStats.active_alerts || 0, alertStats.resolved_alerts || 0, alertStats.total_alerts || 0],
-                    backgroundColor: ['#d32f2f', '#388e3c', '#1976d2']
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                }
-            }
-        });
-    }
-    
-    // Load data on page load
-    loadDashboardData();
-</script>

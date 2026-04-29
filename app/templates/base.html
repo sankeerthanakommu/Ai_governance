@@ -49,10 +49,18 @@
             </div>
 
             <div class="nav-actions">
-                <button class="logout-btn" onclick="window.location.href='/logout'">
+                <a href="/login" class="nav-link nav-auth-link" id="loginLink" style="display: none;">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Login</span>
+                </a>
+                <button class="logout-btn nav-auth-link" id="logoutBtn" onclick="logoutUser()" style="display: none;">
                     <i class="fas fa-sign-out-alt"></i>
                     <span>Logout</span>
                 </button>
+                <div class="user-badge nav-auth-link" id="userBadge" style="display: none;">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userBadgeText"></span>
+                </div>
                 <button class="mobile-menu-toggle" id="mobileMenuToggle">
                     <i class="fas fa-bars"></i>
                 </button>

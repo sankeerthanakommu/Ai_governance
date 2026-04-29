@@ -213,6 +213,78 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
+function logoutUser() {
+    localStorage.removeItem('access_token');
+    window.location.href = '/login';
+}
+
+function updateAuthNavigation() {
+    const token = getAuthToken();
+    const loginLink = document.getElementById('loginLink');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userBadge = document.getElementById('userBadge');
+    const userBadgeText = document.getElementById('userBadgeText');
+
+    if (loginLink && logoutBtn && userBadge) {
+        if (token) {
+            loginLink.style.display = 'none';
+            logoutBtn.style.display = 'inline-flex';
+            userBadge.style.display = 'inline-flex';
+            if (userBadgeText) {
+                userBadgeText.textContent = 'Loading...';
+            }
+            fetchWithAuth('/users/me')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.username && userBadgeText) {
+                        userBadgeText.textContent = `${data.username} (${data.role})`;
+                    }
+                })
+                .catch(() => {
+                    if (userBadgeText) {
+                        userBadgeText.textContent = 'User';
+                    }
+                });
+        } else {
+            loginLink.style.display = 'inline-flex';
+            logoutBtn.style.display = 'none';
+            userBadge.style.display = 'none';
+        }
+    }
+}
+
+function isProtectedPath() {
+    const protectedPaths = ['/dashboard', '/prediction', '/history', '/bias-analysis', '/alerts', '/human-review', '/reports'];
+    return protectedPaths.includes(window.location.pathname);
+}
+
+// Initialize page on load
+document.addEventListener('DOMContentLoaded', function() {
+    // Check authentication
+    if (!isAuthenticated() && !window.location.pathname.includes('login')) {
+        if (isProtectedPath()) {
+            window.location.href = '/login';
+            return;
+        }
+    }
+
+    updateAuthNavigation();
+
+    if (!isAuthenticated() && !window.location.pathname.includes('login')) {
+        if (!window.location.pathname.includes('register')) {
+            // In a production deployment, this should be enforced server-side as well.
+        }
+    }
+
+    // Initialize tooltips
+    initTooltips();
+    
+    // Add any global event listeners
+    document.addEventListener('click', function(e) {
+        // Handle dynamic elements
+    });
+});
+
 // Export functions for use in templates
 window.API = {
     getAuthToken,
@@ -228,5 +300,6 @@ window.API = {
     validateEmail,
     copyToClipboard,
     formatPrediction,
-    getSeverityColor
+    getSeverityColor,
+    logoutUser
 };

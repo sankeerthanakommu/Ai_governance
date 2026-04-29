@@ -1,3 +1,4 @@
+from collections import defaultdict
 from fastapi import APIRouter, Request, Depends
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
@@ -59,13 +60,23 @@ async def dashboard_data(db: Session = Depends(get_db)):
         total_predictions = db.query(Prediction).count()
         active_alerts = db.query(Alert).filter(Alert.resolved == False).count()
         
-        recent_preds = db.query(Prediction).order_by(Prediction.timestamp.desc()).limit(20).all()
+        recent_preds = db.query(Prediction).order_by(Prediction.timestamp.desc()).limit(100).all()
         
         valid_predictions = [p for p in recent_preds if p.actual is not None]
         accuracy = None
         if valid_predictions:
             correct = sum(1 for p in valid_predictions if abs(p.prediction - p.actual) < 0.5)
             accuracy = (correct / len(valid_predictions)) * 100
+
+        prediction_counts = defaultdict(int)
+        for pred in recent_preds:
+            date_label = pred.timestamp.date().isoformat() if pred.timestamp else 'Unknown'
+            prediction_counts[date_label] += 1
+
+        prediction_history = {
+            "labels": list(sorted(prediction_counts.keys())),
+            "values": [prediction_counts[label] for label in sorted(prediction_counts.keys())]
+        }
         
         bias_score = check_bias(db)
         drift_score = check_drift(db)
@@ -78,6 +89,7 @@ async def dashboard_data(db: Session = Depends(get_db)):
             "bias_score": round(bias_score, 4),
             "drift_score": round(drift_score, 4),
             "alert_stats": alert_stats,
+            "prediction_history": prediction_history,
             "system_status": "Healthy" if active_alerts < 5 else "Warning"
         }
     except Exception as e:
